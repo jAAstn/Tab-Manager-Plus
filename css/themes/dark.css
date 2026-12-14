@@ -292,6 +292,17 @@
 
 @layer layout {
 	html[data-theme="dark"] {
+		/* Hide Native Scrollbar: the tab list and the options scroll in their own
+		   box, the page does not, so the property belongs on those boxes */
+		& .window-container,
+		& .options-container {
+			scrollbar-width: none;
+		}
+		/* Chrome before 121 has no scrollbar-width */
+		& .window-container::-webkit-scrollbar,
+		& .options-container::-webkit-scrollbar {
+			display: none;
+		}
 		/* a hovered list row shows its state's hover tint even when it is also
 		   selected (on the light theme the selection wins) */
 		& .window.vertical .tab.full.pinned:hover {

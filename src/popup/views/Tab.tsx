@@ -6,6 +6,7 @@ import * as React from "react";
 import {ITab, ITabState} from '@types';
 import {ManagerContext, ITabManagerActions} from '../context';
 import {faviconTone} from '@helpers/favicon';
+import {suspendedTabIcon, suspendedTabPage, storedFavicon, extensionTabIcon} from '@helpers/tabIcon';
 import {tabFreshness} from "../freshness";
 import {titleHits} from "../search";
 import {stripUserinfo, shownUrl} from "../safeUrl";
@@ -411,14 +412,28 @@ export class Tab extends React.Component<ITab, ITabState> {
 
 		var _url : string = this.props.tab.url || this.props.tab.pendingUrl || "";
 
+		// a tab a suspender extension holds carries the page's own icon, or at
+		// least its address, in its own address (helpers/tabIcon.ts); when the
+		// icon was kept only in the suspender's page, the tab still has it as
+		// favIconUrl
+		const suspendedIcon = suspendedTabIcon(_url);
+		const extensionIcon = suspendedIcon ? "" : extensionTabIcon(_url, this.props.tab.favIconUrl);
+		const suspendedPage = suspendedIcon || extensionIcon ? "" : suspendedTabPage(_url);
+
 		// a tab of a private window: its own icon, the cache does not know
 		// what was only opened there (../privateIcon.ts)
 		const own = IS_FIREFOX ? "" : privateIcon(this.props.tab);
 		if (own) {
 			image = own;
+		} else if (suspendedIcon) {
+			image = suspendedIcon;
+		} else if (extensionIcon) {
+			image = extensionIcon;
+		} else if (suspendedPage) {
+			image = storedFavicon(chrome.runtime.id, suspendedPage);
 		} else if (!!_url && !IS_FIREFOX) {
 			if (this.props.tab.status !== "loading") {
-				image = "chrome-extension://" + chrome.runtime.id + "/_favicon/?pageUrl=" + encodeURIComponent(_url) + "&size=64";
+				image = storedFavicon(chrome.runtime.id, _url);
 			} else {
 				image = "";
 			}
