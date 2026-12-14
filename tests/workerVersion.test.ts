@@ -14,7 +14,7 @@ import * as esbuild from "esbuild";
 import { workerOptions, appOptions, hashWorker, stampWorker, stampWorkerOutputs, versionLine } from "../scripts/bundle.mjs";
 import { workerVersion } from "../src/helpers/workerVersion.ts";
 
-type Browser = "chrome" | "firefox";
+type Browser = "chrome" | "brave";
 const base = { browser: "chrome" as Browser, dev: false, outDir: "build/test", version: "7.0.0" };
 const PROBE = "(globalThis as any).__probe = 1;";
 
@@ -79,10 +79,12 @@ describe("the worker's version is a hash of its bundle", () => {
 		assert.ok(!result.outputFiles[0].text.includes("REQUIRED_WORKER_VERSION"));
 	});
 
-	test("the other browser is its own bundle", async () => {
+	// Brave runs Chromium and the code has no Brave-only branch, so its worker
+	// is the same bundle: one hash, and a Brave build never asks for a reload
+	test("Brave runs the same worker as Chrome", async () => {
 		const chrome = await workerHash();
-		const firefox = await workerHash([], { ...base, browser: "firefox" });
-		assert.notEqual(chrome, firefox);
+		const brave = await workerHash([], { ...base, browser: "brave" });
+		assert.equal(chrome, brave);
 	});
 
 	test("a development build has its own version, stable too", async () => {

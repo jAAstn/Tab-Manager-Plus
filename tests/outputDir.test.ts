@@ -18,12 +18,12 @@ describe("outputDirProblem", () => {
 
 	test("the three output folders of the repository pass", () => {
 		assert.equal(outputDirProblem("chrome", chrome, root), null);
-		assert.equal(outputDirProblem("firefox", join(root, "build", "firefox"), root), null);
+		assert.equal(outputDirProblem("brave", join(root, "build", "brave"), root), null);
 		assert.equal(outputDirProblem("release", join(root, "release"), root), null);
 	});
 	test("a name that is not on the list is refused, whatever the folder", () => {
 		for (const name of ["edge", "", "..", ".", "build", "Chrome", root, chrome, "__proto__", "constructor", "toString", undefined, null, 1]) {
-			assert.match(outputDirProblem(name, chrome, root), /is not an output folder \(chrome, firefox, release\)/, String(name));
+			assert.match(outputDirProblem(name, chrome, root), /is not an output folder \(chrome, brave, release\)/, String(name));
 		}
 	});
 	test("a folder outside the repository is refused", () => {
@@ -39,7 +39,7 @@ describe("outputDirProblem", () => {
 		assert.match(outputDirProblem("release", homedir(), dirname(homedir())), /is a drive or the home folder/);
 	});
 	test("another folder of the repository is refused, also one next to or inside the right one", () => {
-		for (const below of ["build", "src", "release", "build/firefox", "build/chrome/dist", "build/chrome2", "node_modules"]) {
+		for (const below of ["build", "src", "release", "build/brave", "build/chrome/dist", "build/chrome2", "node_modules"]) {
 			assert.match(outputDirProblem("chrome", join(root, below), root), /is not .*build.chrome$/, below);
 		}
 		assert.match(outputDirProblem("release", chrome, root), /is not .*release$/);
@@ -55,12 +55,12 @@ describe("contentProblem", () => {
 	const entries = (...names : string[]) => names.map((name) => ({ name: name.replace(/\/$/, ""), isFile: () => !name.endsWith("/") }));
 
 	test("an empty folder is fine", () => {
-		for (const name of ["chrome", "firefox", "release"]) assert.equal(contentProblem(name, []), null);
+		for (const name of ["chrome", "brave", "release"]) assert.equal(contentProblem(name, []), null);
 	});
 	test("a build folder is known by its manifest", () => {
 		assert.equal(contentProblem("chrome", entries("dist/", "manifest.json", "popup.html")), null);
 		assert.match(contentProblem("chrome", entries("dist/", "popup.html")), /does not look like our output/);
-		assert.match(contentProblem("firefox", entries("holiday.jpg")), /does not look like our output/);
+		assert.match(contentProblem("brave", entries("holiday.jpg")), /does not look like our output/);
 	});
 	test("a folder named like the manifest is not the manifest", () => {
 		assert.match(contentProblem("chrome", entries("manifest.json/", "popup.html")), /does not look like our output/);
@@ -79,7 +79,7 @@ describe("contentProblem", () => {
 	test("in any case of the letters", () => {
 		assert.match(contentProblem("chrome", entries("manifest.json", "Package.json")), /holds Package\.json, like a source folder/);
 		assert.match(contentProblem("chrome", entries("manifest.json", ".GIT/")), /holds \.GIT, like a source folder/);
-		assert.match(contentProblem("firefox", entries("manifest.json", "Node_Modules/")), /holds Node_Modules, like a source folder/);
+		assert.match(contentProblem("brave", entries("manifest.json", "Node_Modules/")), /holds Node_Modules, like a source folder/);
 	});
 });
 

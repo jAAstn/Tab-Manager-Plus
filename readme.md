@@ -64,27 +64,41 @@ The extension is written in TypeScript and bundled with esbuild into `build/<bro
 git clone https://github.com/stefanXO/Tab-Manager-Plus.git
 cd Tab-Manager-Plus
 npm ci
-npm run build            # -> build/chrome
-npm run build:firefox    # -> build/firefox
+npm run build            # -> build/chrome and build/brave
+npm run build:chrome     # -> build/chrome
+npm run build:brave      # -> build/brave
 ```
+
+Every build run on a terminal first asks which version the extension should be (Enter keeps the version in the repo, `--version 7.1.0` answers it up front). The answer goes into the built `manifest.json` and into the popup bundles, so the extension card and the options page show it. The files in the repo keep the committed version, so a local build changes nothing that `npm run check-version` checks. `npm run watch`, CI and an unattended build are not asked.
 
 Then load the built folder as an unpacked extension:
 
-* **Chrome / Edge / Brave:** open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked* and pick `build/chrome`.
-* **Firefox:** run `npx web-ext run --source-dir build/firefox`, or open `about:debugging` → *This Firefox* → *Load Temporary Add-on* and pick `build/firefox/manifest.json`. The 7.x Firefox version is not published yet, and the current Firefox add-on is still built from the `firefox_521` branch.
+* **Chrome / Edge:** open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked* and pick `build/chrome`.
+* **Brave:** the same, with `build/brave`. Brave 1.84 ships Chromium 142, which is older than current Chrome; the Brave build and the shared compatibility fixes keep the extension working there. The unpacked build has the id the `key` in `manifest.json` gives it, so an installed copy from the Web Store runs next to it with its own settings: remove or disable that copy first, or you will not see the new build.
 
 Useful scripts:
 
 * `npm run watch` rebuilds on every change (`npm run watch:dev` for an unminified build with source maps). It writes into the same `build/chrome` folder and also re-copies the pages, css, images and the manifest, so a *Reload* on the extension card picks the change up.
 * `npm run build:dev` builds once without minification. Add `--devtools` (`node build.mjs --dev --devtools`) to give the dev build the `localhost:8097` content security policy that `npx react-devtools` needs; it is opt-in and never part of the committed manifest.
 * `npm test` runs all of the tests once and reports any that fail.
-* `npm run package` makes the zip files for release; `npm run release` also runs the checks first.
-* `npm run lint:firefox` runs `web-ext lint` over `build/firefox`.
+* `npm run package` makes the zip file for release; `npm run release` also runs the checks first.
 * `npm run check-version` verifies that the version number is the same in every file; `npm version <x.y.z>` bumps it everywhere.
+* `npm run update:check` says whether a newer release of the original repository is out; `npm run update` fetches it, puts the changes of this fork on top of it and builds (see below).
+
+## Keeping this fork up to date
+
+This fork follows the releases of [stefanXO/Tab-Manager-Plus](https://github.com/stefanXO/Tab-Manager-Plus) and keeps its own changes on top: Chrome and Brave only, the Brave build folder, the icons of suspended tabs and the version question. With the `upstream` remote in place (`git remote add upstream https://github.com/stefanXO/Tab-Manager-Plus.git`):
+
+```
+npm run update:check   # is there a newer release?
+npm run update         # fetch it, put the personal commits on top, build Chrome and Brave
+```
+
+The personal changes are ordinary commits of this branch, and the branch sits on a release tag, so an update is a `git rebase --onto`. Nothing is applied by hand and no patch file has to be kept up to date. A commit that no longer applies stops the update on a conflict and is left to you; `npm run update -- --abort` puts everything back as it was.
 
 ## Other Notes
 
-You can install this extension from the [Chrome Web Store](https://chromewebstore.google.com/detail/tab-manager-plus-for-chro/cnkdjjdmfiffagllbiiilooaoofcoeff) or the [Firefox Add-Ons](https://addons.mozilla.org/en-US/firefox/addon/tab-manager-plus-for-firefox/).
+You can install this extension from the [Chrome Web Store](https://chromewebstore.google.com/detail/tab-manager-plus-for-chro/cnkdjjdmfiffagllbiiilooaoofcoeff).
 
 * For a list of changes, check out the [changelog](./CHANGELOG.md), which covers every version released so far.
 * Read the [latest Reddit threads](https://www.reddit.com/search/?q=Tab%20Manager%20Plus) where people talk about Tab Manager Plus.

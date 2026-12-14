@@ -42,7 +42,7 @@ const pngFolder = (dir, name) => readdirSync(join(dir, name), { withFileTypes: t
  */
 export const OUTPUT_DIRS = {
 	chrome: { path: join('build', 'chrome'), ours: hasManifest, holds: `a ${MANIFEST} file`, last: MANIFEST },
-	firefox: { path: join('build', 'firefox'), ours: hasManifest, holds: `a ${MANIFEST} file`, last: MANIFEST },
+	brave: { path: join('build', 'brave'), ours: hasManifest, holds: `a ${MANIFEST} file`, last: MANIFEST },
 	release: { path: 'release', ours: onlyPackages, holds: 'only tab-manager-plus-* package files' },
 }
 

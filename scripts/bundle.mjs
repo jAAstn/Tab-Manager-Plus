@@ -32,23 +32,24 @@ export const APP_ENTRIES = {
 
 /**
  * Options both kinds of bundle share.
- * @param {{browser: 'chrome' | 'firefox', dev: boolean, outDir: string, version: string, workerVersion?: string, buildDefaults?: object}} o
+ * @param {{browser: 'chrome' | 'brave', dev: boolean, outDir: string, version: string, workerVersion?: string, buildDefaults?: object}} o
  * @returns {import('esbuild').BuildOptions}
  */
 function common({ browser, dev, outDir, version, workerVersion, buildDefaults }) {
 	return {
 		outdir: join(outDir, 'dist'),
 		bundle: true,
-		// the manifests' minimum versions, like the stylesheet (scripts/css.mjs)
-		target: ['chrome104', 'firefox140'],
+		// the manifest's minimum version, like the stylesheet (scripts/css.mjs)
+		target: ['chrome104'],
 		minify: !dev,
 		sourcemap: dev,
 		define: {
 			'process.env.VERSION': JSON.stringify(version),
 			'process.env.BROWSER': JSON.stringify(browser),
-			// compile-time constants, like C#'s #if: the other browser's branches are removed
-			IS_FIREFOX: String(browser === 'firefox'),
-			IS_CHROME: String(browser === 'chrome'),
+			// compile-time constants, like C#'s #if: this fork builds Chrome and
+			// Brave, and both are Chromium, so the Firefox branches are removed
+			IS_FIREFOX: 'false',
+			IS_CHROME: 'true',
 			// React picks its production or development build from this
 			'process.env.NODE_ENV': JSON.stringify(dev ? 'development' : 'production'),
 			// only the popup side reads this; the worker bundle must stay free of it
